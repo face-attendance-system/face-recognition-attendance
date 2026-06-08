@@ -6,7 +6,7 @@ This project is built in stages:
 - Stage 1: Backend + Database setup
 - Stage 2: Face Recognition integration (coming / in progress)
 
-## Tech Stack
+## Tech Stack Used
 
 - FastAPI
 - PostgreSQL
