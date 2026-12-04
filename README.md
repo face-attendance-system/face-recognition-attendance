@@ -2,9 +2,9 @@
 
 A smart attendance system using Face Recognition with FastAPI, PostgreSQL, and pgvector.
 
-This project is built in stages:
-- Stage 1: Backend + Database setup
-- Stage 2: Face Recognition integration (coming / in progress)
+This repository currently contains an early backend prototype. It supports
+student registration and nearest-vector lookup; live face capture and
+attendance recording are not implemented yet.
 
 ## Tech Stack Used
 
@@ -26,14 +26,13 @@ This project is built in stages:
 │   └── index.html
 ├── requirements.txt
 
-## Project Stages
+## Current Features
 
-### Stage 1: Backend + Database
-- FastAPI server setup
-- PostgreSQL connection
-- pgvector integration
-- Student registration API
-- Face embedding storage
+- FastAPI application with a basic HTML page.
+- Student registration API backed by PostgreSQL and pgvector.
+- Nearest stored face-embedding lookup using cosine distance.
+- Manual embedding entry in the current UI; camera-based embedding generation
+  is not implemented.
 
 ## Setup Instructions
 
@@ -68,7 +67,11 @@ GET / → Frontend
 
 ## Future Improvements
 
-- Add frontend UI dashboard
-- Improve recognition accuracy
-- Add live camera support
-- Deploy using Docker
+- Add real camera capture and face-embedding generation.
+- Apply a recognition threshold and validate embedding dimensions.
+- Store attendance sessions and check-in events.
+- Add authentication, tests, reporting, and production deployment.
+
+See [Architecture and Workflow](docs/architecture.md) for the component
+architecture, current workflows, recent repository baseline, prioritized
+improvements, and add-on ideas.
