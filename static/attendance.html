@@ -12,7 +12,7 @@
         padding: 30px;
     }
     h2 { text-align: center; margin-bottom: 30px; }
-
+    
    .main-container {
         display: flex;
         gap: 30px;
@@ -39,7 +39,7 @@
         border-radius: 10px;
         background: rgba(0, 0, 0, 0.2);
     }
-
+    
     input[type="text"] {
         width: 90%;
         padding: 10px;
@@ -91,7 +91,7 @@
         align-items: center;
         justify-content: center;
     }
-
+    
     #outputImage {
         max-width: 100%;
         max-height: 600px;
@@ -99,7 +99,7 @@
         display: none;
         box-shadow: 0 5px 15px rgba(0,0,0,0.5);
     }
-
+    
    .status { color: #00ffcc; font-weight: bold; margin-top: 10px;}
 </style>
 </head>
@@ -111,9 +111,9 @@
 <div class="main-container">
     <div class="left-panel">
         <input type="text" id="subjectName" placeholder="Enter Subject Name (e.g., Mathematics)">
-
+        
         <div class="upload-box">
-            <input type="file" id="groupPhoto" accept="image/*" style="display: none;" onchange="document.getElementById('fileName').innerText = this.files[0].name">
+            <input type="file" id="groupPhoto" accept="image/*" style="display: none;" onchange="document.getElementById('fileName').innerText = this.files.length ? this.files[0].name : 'No image chosen'">
             <button onclick="document.getElementById('groupPhoto').click()">Choose Group Photo</button>
             <div id="fileName" style="margin-top: 10px; font-size: 13px; color: #aaa;">No image chosen</div>
             <button style="margin-top: 15px; width: 100%;" onclick="analyzePhoto()" id="analyzeBtn">Analyze Image</button>
@@ -171,7 +171,7 @@
                 method: "POST",
                 body: formData
             });
-            const result = await response.json();
+            const result = await readJson(response);
 
             if (response.ok) {
                 if (!result.checklist.length) {
@@ -179,9 +179,9 @@
                     statusMsg.style.color = "#ff4c4c";
                     return;
                 }
-                statusMsg.innerText = "✅ Analysis complete. Please review the checklist.";
+                statusMsg.innerText = `✅ Analysis complete: ${result.faces_detected} face(s) detected. Please review the checklist.`;
                 statusMsg.style.color = "#00ffcc";
-
+                
                 // Display the Image
                 globalProofUrl = result.proof_image_url;
                 document.getElementById('outputImage').src = globalProofUrl;
@@ -213,7 +213,7 @@
 
                 submitBtn.disabled = false;
             } else {
-                statusMsg.innerText = `❌ ${result.detail || "Error analyzing image."}`;
+                statusMsg.innerText = `❌ ${errorText(result, `Error analyzing image (${response.status}).`)}`;
                 statusMsg.style.color = "#ff4c4c";
             }
         } catch (error) {
@@ -266,13 +266,13 @@
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(payload)
             });
-            const result = await response.json();
+            const result = await readJson(response);
 
             if (response.ok) {
                 statusMsg.innerText = "✅ Attendance officially recorded in the database!";
                 saved = true;
             } else {
-                statusMsg.innerText = `❌ ${result.detail || "Failed to save attendance."}`;
+                statusMsg.innerText = `❌ ${errorText(result, `Failed to save attendance (${response.status}).`)}`;
             }
         } catch (error) {
             statusMsg.innerText = `❌ ${error.message || "Failed to save attendance."}`;

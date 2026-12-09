@@ -1,5 +1,21 @@
 (() => {
     const nativeFetch = window.fetch.bind(window);
+
+    // Shared page helpers: parse a JSON body without throwing on HTML/plain-text error pages,
+    // and turn FastAPI error details (a string, or a list of validation errors) into text.
+    window.readJson = async (response) => {
+        try {
+            return await response.json();
+        } catch {
+            return {};
+        }
+    };
+    window.errorText = (result, fallback) => {
+        const detail = result && result.detail;
+        if (typeof detail === "string") return detail;
+        if (Array.isArray(detail)) return detail.map((item) => item.msg || String(item)).join("; ");
+        return fallback;
+    };
     let loginPanel;
     let loginStatus;
     let logoutButton;
@@ -87,8 +103,8 @@
                         password: form.elements.password.value
                     })
                 });
-                const result = await response.json();
-                if (!response.ok) throw new Error(result.detail || "Sign in failed.");
+                const result = await window.readJson(response);
+                if (!response.ok) throw new Error(window.errorText(result, "Sign in failed."));
                 form.reset();
                 setAuthenticated(true);
             } catch (error) {

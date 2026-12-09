@@ -76,3 +76,26 @@ def test_attendance_rejects_untrusted_proof_paths(proof_url):
             "proof_image_url": proof_url,
             "records": [{"student_id": 1, "is_present": True}],
         })
+
+
+def test_re_enroll_accepts_single_or_batch_embeddings():
+    from schemas import StudentReEnroll
+
+    single = StudentReEnroll.model_validate({"enrollment_number": " A-1 ", "face_embedding": valid_embedding()})
+    assert single.enrollment_number == "A-1"
+    assert single.face_embeddings == [valid_embedding()]
+
+    batch = StudentReEnroll.model_validate({"enrollment_number": "A-1", "face_embeddings": [valid_embedding()] * 3})
+    assert len(batch.face_embeddings) == 3
+
+
+@pytest.mark.parametrize("payload", [
+    {"enrollment_number": "   ", "face_embeddings": [[1.0] + [0.0] * 511]},
+    {"enrollment_number": "A-1", "face_embeddings": []},
+    {"enrollment_number": "A-1", "face_embeddings": [[0.0] * 512]},
+])
+def test_re_enroll_rejects_invalid_payloads(payload):
+    from schemas import StudentReEnroll
+
+    with pytest.raises(ValidationError):
+        StudentReEnroll.model_validate(payload)

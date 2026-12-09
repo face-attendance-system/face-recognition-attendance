@@ -59,8 +59,12 @@ CREATE INDEX IF NOT EXISTS ix_attendance_logs_session_id
 CREATE INDEX IF NOT EXISTS ix_attendance_logs_student_id
     ON attendance_logs (student_id);
 
+ALTER TABLE students ALTER COLUMN name TYPE VARCHAR(200);
+ALTER TABLE students ALTER COLUMN enrollment_number TYPE VARCHAR(100);
+ALTER TABLE attendance_sessions ALTER COLUMN subject_name TYPE VARCHAR(200);
 ALTER TABLE students ALTER COLUMN name SET NOT NULL;
 ALTER TABLE students ALTER COLUMN enrollment_number SET NOT NULL;
+ALTER TABLE student_embeddings ALTER COLUMN student_id SET NOT NULL;
 ALTER TABLE student_embeddings ALTER COLUMN embedding SET NOT NULL;
 ALTER TABLE attendance_sessions ALTER COLUMN subject_name SET NOT NULL;
 ALTER TABLE attendance_sessions ALTER COLUMN date SET NOT NULL;

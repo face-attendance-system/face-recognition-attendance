@@ -29,7 +29,7 @@
         font-size: 24px;
         letter-spacing: 1px;
     }
-
+    
     /* Upload Video Box Styling */
    .upload-box {
         border: 2px dashed #00c6ff;
@@ -135,6 +135,17 @@
         font-size: 13px;
         color: #aaa;
     }
+    [hidden] { display: none !important; }
+    .re-enrol {
+        display: flex;
+        gap: 8px;
+        align-items: flex-start;
+        margin-top: 8px;
+        font-size: 13px;
+        color: #ddd;
+        cursor: pointer;
+    }
+    .re-enrol input { margin-top: 2px; }
     .progress-steps span.active {
         color: #00ffcc;
         font-weight: bold;
@@ -147,7 +158,7 @@
 
 <div class="container">
     <div class="card">
-        <h2>Register Student to Database</h2>
+        <h2 id="formTitle">Register Student to Database</h2>
 
         <div class="upload-box">
             <input type="file" id="videoUpload" accept="video/mp4,video/x-m4v,video/*" style="display: none;" onchange="updateFileName()">
@@ -159,6 +170,10 @@
             <h3>Enter Student Details:</h3>
             <input type="text" id="studentName" placeholder="Name">
             <input type="text" id="enrollmentNo" placeholder="Enrollment No.">
+            <label class="re-enrol">
+                <input type="checkbox" id="reEnrol" onchange="toggleReEnrol()">
+                <span>Re-enrol an existing student: replace their face data with this video and keep their attendance history</span>
+            </label>
         </div>
 
 
@@ -192,19 +207,34 @@
         }
     }
 
+    // Re-enrolment identifies the student by enrollment number only, so the name is hidden.
+    function toggleReEnrol() {
+        const reEnrol = document.getElementById('reEnrol').checked;
+        document.getElementById('studentName').hidden = reEnrol;
+        document.getElementById('formTitle').textContent = reEnrol
+            ? "Re-enrol Existing Student"
+            : "Register Student to Database";
+        document.getElementById('submitBtn').textContent = reEnrol ? "Replace Face Data" : "Submit";
+    }
+
     // Handles the submission to FastAPI
     async function submitRegistration() {
         const fileInput = document.getElementById('videoUpload').files;
-        const name = document.getElementById('studentName').value;
-        const enrollment = document.getElementById('enrollmentNo').value;
+        const reEnrol = document.getElementById('reEnrol').checked;
+        const name = document.getElementById('studentName').value.trim();
+        const enrollment = document.getElementById('enrollmentNo').value.trim();
         const statusMessage = document.getElementById('statusMessage');
         const submitBtn = document.getElementById('submitBtn');
         const progressContainer = document.getElementById('progressContainer');
         const progressBar = document.getElementById('progressBar');
+        progressBar.style.transition = "";
+        progressBar.style.width = "";
         const progressSteps = document.getElementById('progressSteps');
 
-        if (fileInput.length === 0 || !name || !enrollment) {
-            statusMessage.innerText = "⚠️ Please upload a video and fill in all details.";
+        if (fileInput.length === 0 || !enrollment || (!reEnrol && !name)) {
+            statusMessage.innerText = reEnrol
+                ? "⚠️ Please upload a video and enter the enrollment number."
+                : "⚠️ Please upload a video and fill in all details.";
             statusMessage.style.color = "#ff4c4c";
             return;
         }
@@ -237,11 +267,11 @@
 
         const formData = new FormData();
         formData.append("video_file", fileInput[0]);
-        formData.append("name", name);
+        if (!reEnrol) formData.append("name", name);
         formData.append("enrollment_number", enrollment);
 
         try {
-            const response = await fetch("/register-video/", {
+            const response = await fetch(reEnrol ? "/re-enroll-video/" : "/register-video/", {
                 method: "POST",
                 body: formData
             });
@@ -253,14 +283,17 @@
             progressBar.style.width = "100%";
             progressBar.style.transition = "width 0.4s ease";
 
-            const result = await response.json();
+            const result = await readJson(response);
 
             if (response.ok) {
                 const s = result.summary;
                 progressSteps.innerHTML = `<span class="active">✅ Done!</span>`;
                 setTimeout(() => {
                     progressContainer.style.display = "none";
-                    statusMessage.textContent = `✅ ${result.name} registered successfully!
+                    const headline = reEnrol
+                        ? `✅ ${result.name} re-enrolled: ${result.replaced_embeddings} old embeddings replaced.`
+                        : `✅ ${result.name} registered successfully!`;
+                    statusMessage.textContent = `${headline}
 
 📊 Extraction Summary:
 Candidates sampled: ${s.total_candidates_sampled}
@@ -278,7 +311,7 @@ Total embeddings: ${s.total_embeddings_saved}`;
                 }, 500);
             } else {
                 progressContainer.style.display = "none";
-                statusMessage.innerText = "❌ Error: " + (result.detail || "Registration failed.");
+                statusMessage.innerText = "❌ Error: " + errorText(result, `${reEnrol ? "Re-enrolment" : "Registration"} failed (${response.status}).`);
                 statusMessage.style.color = "#ff4c4c";
             }
         } catch (error) {
@@ -290,8 +323,8 @@ Total embeddings: ${s.total_embeddings_saved}`;
             // Always re-enable submit button
             submitBtn.disabled = false;
             submitBtn.style.opacity = "1";
+        }
     }
-}
 </script>
 
 </body>
