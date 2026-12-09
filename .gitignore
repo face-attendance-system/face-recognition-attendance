@@ -1,26 +1,26 @@
 # Python
 __pycache__/
-*.py[cod]
-*.pyo
-*.pyd
+*.pyc
+.pytest_cache/
 
-# Virtual Environment
+# Virtual env
 venv/
-.env/
+.venv/
+.env
+.env.*
+!.env.example
 
-# VS / IDE
-.vs/
-.vscode/
+# Dataset
+dataset/
+static/proofs/
 
-# Mac
+# OS files
 .DS_Store
+Thumbs.db
+
+# VS Code
+.vscode/
+.vs/
 
 # Logs
 *.log
-
-# Database (if any local files later)
-*.db
-
-# Build
-dist/
-build/
